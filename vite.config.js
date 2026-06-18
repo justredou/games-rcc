@@ -7,5 +7,15 @@ export default defineConfig({
   server: {
     host: true, // accessible depuis ton téléphone sur le même wifi
     port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true
+      },
+      '/socket.io': {
+        target: 'http://localhost:3000',
+        ws: true
+      }
+    }
   },
 });

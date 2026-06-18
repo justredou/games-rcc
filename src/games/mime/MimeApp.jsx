@@ -4,6 +4,7 @@ import {
   Users, Timer, Trophy, Shuffle, Hand, Eye, EyeOff, Skull, Ghost, Settings2,
   Vote, Sparkles, SkipForward, Drama, Grid3x3, Crown, Flag, Pause, Lightbulb,
 } from "lucide-react";
+import { useSocket } from "../../components/multiplayer/Multiplayer.jsx";
 
 /* ============================================================
    MARQUE COMMUNE  —  "Soirée néon"
@@ -117,21 +118,37 @@ function Confetti({ color }) {
 /* ============================================================
    APP  —  HUB
    ============================================================ */
-export default function App() {
-  const [game, setGame] = useState("hub");
+function GameApp() {
+  const { room, setGameForRoom } = useSocket();
+  const [game, setGame] = useState("lobby");
+
+  useEffect(() => {
+    const handleGameChange = (e) => setGame(e.detail);
+    window.addEventListener('game_changed', handleGameChange);
+    return () => window.removeEventListener('game_changed', handleGameChange);
+  }, []);
+
+  const handlePickGame = (g) => {
+    setGame(g);
+    setGameForRoom(g);
+  };
+
   return (
     <div style={{ minHeight: "100vh", width: "100%", display: "flex", justifyContent: "center",
       background: `radial-gradient(120% 80% at 50% -10%, ${C.bg3} 0%, ${C.bg2} 40%, ${C.bg1} 100%)`, fontFamily: FONT }}>
       <GlobalStyle />
       <div style={{ width: "100%", maxWidth: 460, padding: "26px 18px 40px", position: "relative" }}>
-        {game === "hub" && <Hub onPick={setGame} />}
-        {game === "mime" && <MimeTabou onExit={() => setGame("hub")} />}
-        {game === "codenames" && <Codenames onExit={() => setGame("hub")} />}
-        {game === "undercover" && <Undercover onExit={() => setGame("hub")} />}
+        {game === "lobby" && <Lobby onStart={() => handlePickGame("hub")} />}
+        {game === "hub" && <Hub onPick={handlePickGame} />}
+        {game === "mime" && <MimeTabou onExit={() => handlePickGame("hub")} />}
+        {game === "codenames" && <Codenames onExit={() => handlePickGame("hub")} />}
+        {game === "undercover" && <Undercover onExit={() => handlePickGame("hub")} />}
       </div>
     </div>
   );
 }
+
+export default MimeTabou;
 
 function Hub({ onPick }) {
   const games = [
